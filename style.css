@@ -163,6 +163,14 @@ tbody tr:first-child{background:transparent}
 .ablation tr>*:not(:first-child){width:15%}
 #ablations p{max-width:920px}
 #ablations .charthead{margin-top:36px}
+@media(min-width:761px){
+ .hero{width:min(90%,1060px);margin-inline:auto;min-height:clamp(460px,43vw,510px)}
+ .hero-content{width:100%}
+ .hero video{width:69%;object-position:68% center;border-radius:0 16px 16px 0}
+ h1{font-size:clamp(26px,3vw,35px)}
+ h1 strong{font-size:clamp(48px,5.7vw,68px)}
+ #motion{right:2%;bottom:5%}
+}
 @media(max-width:940px){
  .hero video{width:75%}
  .hero:after{background:linear-gradient(90deg,#000 25%,#000b 48%,transparent 77%),linear-gradient(0deg,#000,transparent 20%)}
