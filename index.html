@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TANDEM: An MLLM-Guided Policy for Tactile-Informed Manipulation Beyond Demonstrations</title>
+<meta name="description" content="TANDEM combines spatial guidance from a multimodal language model with tactile feedback for fine-grained robot manipulation.">
+<link rel="icon" href="assets/mark4.svg">
+<link rel="stylesheet" href="style.css?v=coordination-1">
+<script defer src="site.js?v=coordination-1"></script>
+</head>
+<body id="overview">
+<header><div class="wrap">
+<a class="brand" href="#overview"><img src="assets/mark4.svg" width="39" height="34" alt="">TANDEM</a>
+<nav aria-label="On this page"><a href="#overview" aria-current="location">Overview</a><a href="#dataset">Dataset</a><a href="#method">Method</a><a href="#results">Results</a><a href="#ablations">Ablations</a></nav>
+</div></header>
+<main>
+<div class="hero">
+<video muted playsinline loop poster="assets/showcase.jpg" preload="auto" src="assets/showcase.mp4" aria-hidden="true"></video>
+<div class="wrap hero-content"><h1><strong>TANDEM:</strong> An <span>MLLM-Guided</span> Policy for <span>Tactile-Informed</span> Manipulation Beyond Demonstrations</h1>
+<p class="authors"><span>Chang Su</span>, <span>Shuhe Huang</span>, <span>Zeyu Xia</span>, <span>Xiaolong Liu</span>, <span>Ranyi Yu</span>, <span>Dangdang Li</span>, <span>Chenyang Guo</span>, <span>Yifei Zhan</span>, <span>Hang Su</span>, <span>Daolin Ma</span>, <span>Jun Zhu</span></p>
+<p class="affiliations">[Affiliations to be added]</p>
+<!-- Resource links: add href="..." to each anchor when available. -->
+<div class="resources">
+<a id="arxiv"><svg viewBox="0 0 24 24"><path d="M5 3l14 18M19 3L5 21M3 7l14 14"/></svg>arXiv</a>
+<a id="github"><svg viewBox="0 0 24 24"><path d="M9 21v-3c0-1 .3-1.5.7-2-4-.5-6.7-2-6.7-6 0-1.5.6-3 1.7-4C4.4 5 4.4 4 5 2.5c1.8 0 3.3.9 4.1 1.5a12 12 0 0 1 5.8 0C16 3.2 17.2 2.5 19 2.5c.6 1.5.6 2.5.3 3.5 1.1 1 1.7 2.5 1.7 4 0 4-2.7 5.5-6.7 6 .5.5.7 1 .7 2v3M9 19c-4 1-4-2-6-2"/></svg>GitHub</a>
+<a id="bibtex"><svg viewBox="0 0 24 24"><path d="M9 3C3 3 10 12 3 12c7 0 0 9 6 9M15 3c6 0-1 9 6 9-7 0 0 9-6 9"/></svg>BibTeX</a>
+<a id="model"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Model</a>
+</div></div>
+<button id="motion" aria-label="Pause highlights">Ⅱ</button>
+</div>
+<div class="wrap">
+<div class="intro"><h2>Introducing TANDEM</h2>
+<p>TANDEM lets a multimodal large language model (MLLM) revise the robot’s spatial goal while a tactile policy controls the grasp. The policy uses the goal, the model’s confidence and fingertip feedback to adapt skills learned from demonstrations to new objects and layouts.</p>
+<p>Across five tasks in unseen conditions, TANDEM achieves <strong>58% mean success</strong>, compared with 32% for direct MLLM control and 2% for the strongest non-MLLM baseline.</p></div>
+<div class="cinema">
+<button id="watch" aria-label="Play the TANDEM overview film, 2 minutes 32 seconds">
+<img src="assets/cover.jpg" fetchpriority="high" alt="A robot guides a slender tool toward a block in a multicolored tower.">
+<span class="play"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 3Q5 1 7 2L19 9Q20.5 10 19 11L7 18Q5 19 5 17Z"/></svg></span>
+<span>Watch overview</span><small>02:32</small>
+</button>
+<video hidden id="film" controls playsinline preload="none" src="assets/film.mp4" aria-label="TANDEM research overview"></video>
+</div>
+<section id="dataset"><h2>Dataset</h2><!-- Reserved for dataset description and release links. --></section>
+<section id="method">
+<h2>Method</h2>
+<p class="lead">The MLLM reviews a proposed trajectory. The tactile policy then generates the motion that brings the gripper to the revised goal.</p>
+<figure id="goal">
+<div class="figure-title"><h3>Goal-conditioned model coordination</h3><button type="button" aria-pressed="false" aria-controls="goal-map">Zoom in</button></div>
+<div class="diagram" id="goal-map" tabindex="0"><svg viewBox="0 0 900 350" role="img" aria-label="Goal-conditioned model coordination" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="goalB" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#73bdff"/></marker>
+<marker id="goalO" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffb25f"/></marker>
+<marker id="goalG" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b3c1d0"/></marker>
+</defs>
+<rect x="4" y="5" width="225" height="338" rx="10" stroke="#475363" fill="#06090d"/>
+<text x="116" y="29" fill="#edf2f8" font-size="19" font-weight="650" text-anchor="middle" dominant-baseline="central">Observations</text>
+<text x="116" y="58" fill="#b3c1d0" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">“Move the block to the white plate.”</text>
+<rect x="16" y="80" width="96" height="66" rx="4" stroke="#3c4754" fill="#1a2736"/>
+<rect x="120" y="80" width="96" height="66" rx="4" stroke="#3c4754" fill="#1a2736"/>
+<svg class="camera" x="16" y="80.5" width="96.0" height="65.0" viewBox="768 520 192 130" overflow="hidden">
+<image href="assets/wrist-grid.webp" width="1728" height="1170"/>
+</svg>
+<svg class="camera" x="120" y="80.5" width="96.0" height="65.0" viewBox="768 520 192 130" overflow="hidden">
+<image href="assets/global-grid.webp" width="1728" height="1170"/>
+</svg>
+<text x="64" y="161" fill="#b3c1d0" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Wrist view</text>
+<text x="168" y="161" fill="#b3c1d0" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Global view</text>
+<path d="M18 180H214" fill="none" stroke="#475363" stroke-width="1.5"/>
+<text x="116" y="201" fill="#edf2f8" font-size="16" font-weight="500" text-anchor="middle" dominant-baseline="central">Tactile feedback</text>
+<rect x="29" y="221" width="70" height="65" rx="7" stroke="#475363" fill="#0d141d"/>
+<g class="pressure">
+<circle cx="36" cy="229" r="2.4" fill="#415261"/>
+<circle cx="36" cy="237" r="2.4" fill="#415261"/>
+<circle cx="36" cy="245" r="2.4" fill="#415261"/>
+<circle cx="36" cy="253" r="2.4" fill="#415261"/>
+<circle cx="36" cy="261" r="2.4" fill="#415261"/>
+<circle cx="36" cy="269" r="2.4" fill="#415261"/>
+<circle cx="36" cy="277" r="2.4" fill="#415261"/>
+<circle cx="43" cy="229" r="2.4" fill="#415261"/>
+<circle cx="43" cy="237" r="2.4" fill="#415261"/>
+<circle cx="43" cy="245" r="2.4" fill="#415261"/>
+<circle cx="43" cy="253" r="2.4" fill="#415261"/>
+<circle cx="43" cy="261" r="2.4" fill="#415261"/>
+<circle cx="43" cy="269" r="2.4" fill="#415261"/>
+<circle cx="43" cy="277" r="2.4" fill="#415261"/>
+<circle cx="50" cy="229" r="2.4" fill="#415261"/>
+<circle cx="50" cy="237" r="2.4" fill="#415261"/>
+<circle cx="50" cy="245" r="2.4" fill="#997555"/>
+<circle cx="50" cy="253" r="2.4" fill="#997555"/>
+<circle cx="50" cy="261" r="2.4" fill="#997555"/>
+<circle cx="50" cy="269" r="2.4" fill="#415261"/>
+<circle cx="50" cy="277" r="2.4" fill="#415261"/>
+<circle cx="57" cy="229" r="2.4" fill="#415261"/>
+<circle cx="57" cy="237" r="2.4" fill="#997555"/>
+<circle cx="57" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="57" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="57" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="57" cy="269" r="2.4" fill="#997555"/>
+<circle cx="57" cy="277" r="2.4" fill="#415261"/>
+<circle cx="64" cy="229" r="2.4" fill="#997555"/>
+<circle cx="64" cy="237" r="2.4" fill="#ffb25f"/>
+<circle cx="64" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="64" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="64" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="64" cy="269" r="2.4" fill="#ffb25f"/>
+<circle cx="64" cy="277" r="2.4" fill="#997555"/>
+<circle cx="71" cy="229" r="2.4" fill="#997555"/>
+<circle cx="71" cy="237" r="2.4" fill="#ffb25f"/>
+<circle cx="71" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="71" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="71" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="71" cy="269" r="2.4" fill="#ffb25f"/>
+<circle cx="71" cy="277" r="2.4" fill="#997555"/>
+<circle cx="78" cy="229" r="2.4" fill="#997555"/>
+<circle cx="78" cy="237" r="2.4" fill="#ffb25f"/>
+<circle cx="78" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="78" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="78" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="78" cy="269" r="2.4" fill="#ffb25f"/>
+<circle cx="78" cy="277" r="2.4" fill="#997555"/>
+<circle cx="85" cy="229" r="2.4" fill="#415261"/>
+<circle cx="85" cy="237" r="2.4" fill="#997555"/>
+<circle cx="85" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="85" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="85" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="85" cy="269" r="2.4" fill="#997555"/>
+<circle cx="85" cy="277" r="2.4" fill="#415261"/>
+<circle cx="92" cy="229" r="2.4" fill="#415261"/>
+<circle cx="92" cy="237" r="2.4" fill="#415261"/>
+<circle cx="92" cy="245" r="2.4" fill="#997555"/>
+<circle cx="92" cy="253" r="2.4" fill="#997555"/>
+<circle cx="92" cy="261" r="2.4" fill="#997555"/>
+<circle cx="92" cy="269" r="2.4" fill="#415261"/>
+<circle cx="92" cy="277" r="2.4" fill="#415261"/>
+</g>
+<text x="64" y="308" fill="#b3c1d0" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Left finger</text>
+<rect x="133" y="221" width="70" height="65" rx="7" stroke="#475363" fill="#0d141d"/>
+<g class="pressure">
+<circle cx="140" cy="229" r="2.4" fill="#415261"/>
+<circle cx="140" cy="237" r="2.4" fill="#415261"/>
+<circle cx="140" cy="245" r="2.4" fill="#997555"/>
+<circle cx="140" cy="253" r="2.4" fill="#997555"/>
+<circle cx="140" cy="261" r="2.4" fill="#997555"/>
+<circle cx="140" cy="269" r="2.4" fill="#415261"/>
+<circle cx="140" cy="277" r="2.4" fill="#415261"/>
+<circle cx="147" cy="229" r="2.4" fill="#415261"/>
+<circle cx="147" cy="237" r="2.4" fill="#997555"/>
+<circle cx="147" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="147" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="147" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="147" cy="269" r="2.4" fill="#997555"/>
+<circle cx="147" cy="277" r="2.4" fill="#415261"/>
+<circle cx="154" cy="229" r="2.4" fill="#997555"/>
+<circle cx="154" cy="237" r="2.4" fill="#ffb25f"/>
+<circle cx="154" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="154" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="154" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="154" cy="269" r="2.4" fill="#ffb25f"/>
+<circle cx="154" cy="277" r="2.4" fill="#997555"/>
+<circle cx="161" cy="229" r="2.4" fill="#997555"/>
+<circle cx="161" cy="237" r="2.4" fill="#ffb25f"/>
+<circle cx="161" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="161" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="161" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="161" cy="269" r="2.4" fill="#ffb25f"/>
+<circle cx="161" cy="277" r="2.4" fill="#997555"/>
+<circle cx="168" cy="229" r="2.4" fill="#997555"/>
+<circle cx="168" cy="237" r="2.4" fill="#ffb25f"/>
+<circle cx="168" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="168" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="168" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="168" cy="269" r="2.4" fill="#ffb25f"/>
+<circle cx="168" cy="277" r="2.4" fill="#997555"/>
+<circle cx="175" cy="229" r="2.4" fill="#415261"/>
+<circle cx="175" cy="237" r="2.4" fill="#997555"/>
+<circle cx="175" cy="245" r="2.4" fill="#ffb25f"/>
+<circle cx="175" cy="253" r="2.4" fill="#ffb25f"/>
+<circle cx="175" cy="261" r="2.4" fill="#ffb25f"/>
+<circle cx="175" cy="269" r="2.4" fill="#997555"/>
+<circle cx="175" cy="277" r="2.4" fill="#415261"/>
+<circle cx="182" cy="229" r="2.4" fill="#415261"/>
+<circle cx="182" cy="237" r="2.4" fill="#415261"/>
+<circle cx="182" cy="245" r="2.4" fill="#997555"/>
+<circle cx="182" cy="253" r="2.4" fill="#997555"/>
+<circle cx="182" cy="261" r="2.4" fill="#997555"/>
+<circle cx="182" cy="269" r="2.4" fill="#415261"/>
+<circle cx="182" cy="277" r="2.4" fill="#415261"/>
+<circle cx="189" cy="229" r="2.4" fill="#415261"/>
+<circle cx="189" cy="237" r="2.4" fill="#415261"/>
+<circle cx="189" cy="245" r="2.4" fill="#415261"/>
+<circle cx="189" cy="253" r="2.4" fill="#415261"/>
+<circle cx="189" cy="261" r="2.4" fill="#415261"/>
+<circle cx="189" cy="269" r="2.4" fill="#415261"/>
+<circle cx="189" cy="277" r="2.4" fill="#415261"/>
+<circle cx="196" cy="229" r="2.4" fill="#415261"/>
+<circle cx="196" cy="237" r="2.4" fill="#415261"/>
+<circle cx="196" cy="245" r="2.4" fill="#415261"/>
+<circle cx="196" cy="253" r="2.4" fill="#415261"/>
+<circle cx="196" cy="261" r="2.4" fill="#415261"/>
+<circle cx="196" cy="269" r="2.4" fill="#415261"/>
+<circle cx="196" cy="277" r="2.4" fill="#415261"/>
+</g>
+<text x="168" y="308" fill="#b3c1d0" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Right finger</text>
+<rect x="290" y="5" width="346" height="60" rx="7" stroke="#73bdff99" fill="#73bdff12"/>
+<text x="463" y="34" fill="#73bdff" font-size="21" font-weight="600" text-anchor="middle" dominant-baseline="central">General-purpose MLLM</text>
+<rect x="290" y="101" width="160" height="139" rx="7" stroke="#475363" fill="#0b1016"/>
+<rect x="476" y="101" width="160" height="139" rx="7" stroke="#475363" fill="#0b1016"/>
+<text x="370" y="124" fill="#edf2f8" font-size="15" font-weight="600" text-anchor="middle" dominant-baseline="central">Goal &amp; confidence</text>
+<text x="556" y="124" fill="#edf2f8" font-size="15" font-weight="600" text-anchor="middle" dominant-baseline="central">Reference trajectory</text>
+<text x="321" y="158" fill="#edf2f8" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Pose</text>
+<rect x="353" y="156" width="58" height="4" rx="1" stroke="none" fill="#475363"/>
+<rect x="353" y="156" width="52.199999999999996" height="4" rx="1" stroke="none" fill="#73bdff"/>
+<text x="430" y="158" fill="#73bdff" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">0.9</text>
+<text x="321" y="191" fill="#edf2f8" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Gripper</text>
+<rect x="353" y="189" width="58" height="4" rx="1" stroke="none" fill="#475363"/>
+<rect x="353" y="189" width="46.4" height="4" rx="1" stroke="none" fill="#73bdff"/>
+<text x="430" y="191" fill="#73bdff" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">0.8</text>
+<text x="370" y="222" fill="#b3c1d0" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central">Illustrative scores</text>
+<path d="M492,211L514,184L538,191L563,162L588,174L618,147" fill="none" stroke="#73bdff" stroke-width="1.5"/>
+<path class="signal" pathLength="100" d="M492,211L514,184L538,191L563,162L588,174L618,147" fill="none" stroke="#73bdff"/>
+<circle cx="492" cy="211" r="3" fill="#edf2f8"/>
+<circle cx="514" cy="184" r="3" fill="#edf2f8"/>
+<circle cx="538" cy="191" r="3" fill="#edf2f8"/>
+<circle cx="563" cy="162" r="3" fill="#edf2f8"/>
+<circle cx="588" cy="174" r="3" fill="#edf2f8"/>
+<circle cx="618" cy="147" r="3" fill="#edf2f8"/>
+<rect x="290" y="276" width="346" height="67" rx="7" stroke="#ffb25f99" fill="#ffb25f12"/>
+<text x="463" y="308.5" fill="#ffb25f" font-size="19" font-weight="600" text-anchor="middle" dominant-baseline="central">Tactile-aware execution policy</text>
+<path d="M230 112H258V35H288" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#goalG)"/>
+<path class="pulse observe" d="M230 112H258" pathLength="100" fill="none" stroke="#b3c1d0"/>
+<path class="pulse branch" d="M258 112V35H288" pathLength="100" fill="none" stroke="#b3c1d0"/>
+<path class="pulse branch" d="M258 112V292H288" pathLength="100" fill="none" stroke="#b3c1d0"/>
+<path d="M258 112V292H288" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#goalG)"/>
+<path d="M230 254H243V321H288" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#goalO)"/>
+<path class="signal" pathLength="100" d="M230 254H243V321H288" fill="none" stroke="#ffb25f"/>
+<path d="M370 66V99" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#goalB)"/>
+<path class="signal" pathLength="100" d="M370 66V99" fill="none" stroke="#73bdff"/>
+<path d="M370 241V274" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#goalB)"/>
+<path class="signal" pathLength="100" d="M370 241V274" fill="none" stroke="#73bdff"/>
+<path d="M556 275V242" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#goalO)"/>
+<path class="signal" pathLength="100" d="M556 275V242" fill="none" stroke="#ffb25f"/>
+<path d="M556 100V67" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#goalB)"/>
+<path class="signal" pathLength="100" d="M556 100V67" fill="none" stroke="#73bdff"/>
+<rect x="695" y="5" width="201" height="338" rx="10" stroke="#475363" fill="#06090d"/>
+<text x="795" y="29" fill="#edf2f8" font-size="19" font-weight="650" text-anchor="middle" dominant-baseline="central">Robot execution</text>
+<svg class="camera" x="705" y="47" width="180.0" height="126.0" viewBox="1440 1008 360 252" overflow="hidden">
+<image href="assets/execution-grid.webp" width="3240" height="2268"/>
+</svg>
+<rect x="705" y="227" width="56" height="36" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="733" y="244" fill="#edf2f8" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central">Position</text>
+<path d="M733 226V205H796" fill="none" stroke="#ffb25f" stroke-width="1.5"/>
+<path d="M796 298V284" stroke="#ffb25f" stroke-width="1.5"/>
+<path d="M796 284H733V265" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#goalO)"/>
+<path class="pulse dispatch" d="M796 284H733V265" pathLength="100" fill="none" stroke="#ffb25f"/>
+<rect x="768" y="227" width="56" height="36" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="796" y="244" fill="#edf2f8" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central">Width</text>
+<path d="M796 226V205H796" fill="none" stroke="#ffb25f" stroke-width="1.5"/>
+<path d="M796 284H796V265" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#goalO)"/>
+<path class="pulse action" d="M796 298V284" pathLength="100" fill="none" stroke="#ffb25f"/>
+<path class="pulse dispatch" d="M796 284H796V265" pathLength="100" fill="none" stroke="#ffb25f"/>
+<rect x="831" y="227" width="56" height="36" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="859" y="244" fill="#edf2f8" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central">Force</text>
+<path d="M859 226V205H796" fill="none" stroke="#ffb25f" stroke-width="1.5"/>
+<path d="M796 284H859V265" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#goalO)"/>
+<path class="pulse dispatch" d="M796 284H859V265" pathLength="100" fill="none" stroke="#ffb25f"/>
+<path d="M796 205V178" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#goalO)"/>
+<path class="signal" pathLength="100" d="M796 205V178" fill="none" stroke="#ffb25f"/>
+<text x="796" y="316" fill="#ffb25f" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">Policy action</text>
+<g aria-label="Direct Control" fill="#b3c1d0" text-anchor="middle" font-size="12.5" font-weight="600">
+<text x="665.5" y="26">Direct</text>
+<text x="665.5" y="52">Control</text>
+<path d="M637 35H693" stroke="#b3c1d0" stroke-width="1.2" stroke-dasharray="4.5 4" marker-end="url(#goalG)"/>
+</g>
+<path d="M637 310H693" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#goalO)"/>
+<path class="signal" pathLength="100" d="M637 310H693" fill="none" stroke="#ffb25f"/>
+</svg></div>
+<figcaption>The tactile policy first proposes a trajectory. The MLLM checks it against the camera views and the instruction, then specifies a goal and a confidence estimate. Confidence tells the policy how closely to follow the goal when choosing a grasp and a path.</figcaption>
+</figure>
+<figure id="touch">
+<div class="figure-title"><h3>Tactile refinement of guided execution</h3><button type="button" aria-pressed="false" aria-controls="touch-map">Zoom in</button></div>
+<div class="diagram" id="touch-map" tabindex="0"><svg viewBox="0 0 900 376" role="img" aria-label="Tactile refinement of guided execution" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="touchB" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#73bdff"/></marker>
+<marker id="touchO" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffb25f"/></marker>
+<marker id="touchG" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b3c1d0"/></marker>
+</defs>
+<image href="assets/finger-0.png" x="5" y="85" width="54" height="92"/>
+<image href="assets/finger-1.png" x="65" y="85" width="54" height="92"/>
+<text x="62" y="62" fill="#edf2f8" font-size="16" font-weight="500" text-anchor="middle" dominant-baseline="central">Tactile input</text>
+<rect x="145" y="102" width="88" height="60" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="189" y="131" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="189" y="121" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Tactile</text>
+<text x="189" y="142" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">encoder</text>
+<path d="M120 132H143" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#touchO)"/>
+<path class="signal" pathLength="100" d="M120 132H143" fill="none" stroke="#ffb25f"/>
+<rect x="5" y="225" width="112" height="32" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="61" y="240" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Images</text>
+<rect x="5" y="278" width="112" height="32" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="61" y="293" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Instruction</text>
+<rect x="144" y="247" width="89" height="43" rx="7" stroke="#73bdff99" fill="#73bdff12"/>
+<text x="188.5" y="267.5" fill="#73bdff" font-size="18" font-weight="500" text-anchor="middle" dominant-baseline="central">VLM</text>
+<path d="M118 241H130V268H142" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path d="M118 294H130V268" fill="none" stroke="#b3c1d0" stroke-width="1.5"/>
+<rect x="275" y="72" width="182" height="219" rx="7" stroke="#475363" fill="#070b10"/>
+<rect x="272" y="75" width="182" height="219" rx="7" stroke="#475363" fill="#070b10"/>
+<rect x="269" y="78" width="182" height="219" rx="7" stroke="#475363" fill="#070b10"/>
+<text x="360" y="96" fill="#73bdff" font-size="19" font-weight="650" text-anchor="middle" dominant-baseline="central">Action expert</text>
+<rect x="276" y="113" width="168" height="30" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="360" y="127" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">MLP</text>
+<rect x="276" y="164" width="168" height="30" rx="7" stroke="#ffb25f99" fill="#ffb25f12"/>
+<text x="360" y="178" fill="#ffb25f" font-size="14" font-weight="500" text-anchor="middle" dominant-baseline="central">Tactile cross-attention</text>
+<rect x="276" y="256" width="168" height="30" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="360" y="270" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Self-attention</text>
+<rect x="282" y="331" width="156" height="34" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="360" y="347" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Noisy action</text>
+<rect x="269" y="9" width="182" height="40" rx="7" stroke="#73bdff99" fill="#73bdff12"/>
+<text x="360" y="28" fill="#73bdff" font-size="17" font-weight="500" text-anchor="middle" dominant-baseline="central">Action chunk</text>
+<path d="M360 330V288" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path class="signal" pathLength="100" d="M360 330V288" fill="none" stroke="#b3c1d0"/>
+<path d="M360 163V145" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path d="M360 71V51" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#touchB)"/>
+<path class="signal" pathLength="100" d="M360 71V51" fill="none" stroke="#73bdff"/>
+<rect x="276" y="210" width="168" height="30" rx="7" stroke="#73bdff99" fill="#73bdff12"/>
+<text x="360" y="224" fill="#73bdff" font-size="14" font-weight="500" text-anchor="middle" dominant-baseline="central">VLM cross-attention</text>
+<path d="M360 255V242" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path d="M360 209V196" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<rect x="497" y="72" width="182" height="219" rx="7" stroke="#475363" fill="#070b10"/>
+<rect x="494" y="75" width="182" height="219" rx="7" stroke="#475363" fill="#070b10"/>
+<rect x="491" y="78" width="182" height="219" rx="7" stroke="#475363" fill="#070b10"/>
+<text x="582" y="96" fill="#ffb25f" font-size="19" font-weight="650" text-anchor="middle" dominant-baseline="central">Tactile expert</text>
+<rect x="498" y="113" width="168" height="30" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="582" y="127" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">MLP</text>
+<rect x="498" y="164" width="168" height="30" rx="7" stroke="#ffb25f99" fill="#ffb25f12"/>
+<text x="582" y="178" fill="#ffb25f" font-size="14" font-weight="500" text-anchor="middle" dominant-baseline="central">Tactile cross-attention</text>
+<rect x="498" y="256" width="168" height="30" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="582" y="270" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Self-attention</text>
+<rect x="504" y="331" width="156" height="34" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="582" y="347" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Noisy tactile</text>
+<rect x="491" y="9" width="182" height="40" rx="7" stroke="#ffb25f99" fill="#ffb25f12"/>
+<text x="582" y="28" fill="#ffb25f" font-size="14" font-weight="500" text-anchor="middle" dominant-baseline="central">Contact forces &amp; torques</text>
+<path d="M582 330V288" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path class="signal" pathLength="100" d="M582 330V288" fill="none" stroke="#b3c1d0"/>
+<path d="M582 163V145" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path d="M582 71V51" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#touchO)"/>
+<path class="signal" pathLength="100" d="M582 71V51" fill="none" stroke="#ffb25f"/>
+<path d="M582 255V196" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path class="signal" pathLength="100" d="M582 255V196" fill="none" stroke="#b3c1d0"/>
+<path d="M234 132H251V179H275" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#touchO)"/>
+<path class="signal" pathLength="100" d="M234 132H251V179H275" fill="none" stroke="#ffb25f"/>
+<path d="M234 269H251V225H275" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#touchB)"/>
+<path class="signal" pathLength="100" d="M234 269H251V225H275" fill="none" stroke="#73bdff"/>
+<path d="M445 173H496" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#touchB)"/>
+<path class="signal" pathLength="100" d="M445 173H496" fill="none" stroke="#73bdff"/>
+<path d="M497 185H446" fill="none" stroke="#ffb25f" stroke-width="1.5" marker-end="url(#touchO)"/>
+<path class="signal" pathLength="100" d="M497 185H446" fill="none" stroke="#ffb25f"/>
+<rect x="721" y="79" width="82" height="32" rx="7" stroke="#73bdff99" fill="#73bdff12"/>
+<text x="762" y="94" fill="#73bdff" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Goal</text>
+<rect x="721" y="134" width="82" height="30" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="762" y="148" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">MLP</text>
+<path d="M762 112V132" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path d="M762 165V190H795" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<rect x="813" y="79" width="82" height="32" rx="7" stroke="#73bdff99" fill="#73bdff12"/>
+<text x="854" y="94" fill="#73bdff" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central">Confidence</text>
+<rect x="813" y="134" width="82" height="30" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="854" y="148" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">MLP</text>
+<path d="M854 112V132" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<path d="M854 165V190H821" fill="none" stroke="#b3c1d0" stroke-width="1.5" marker-end="url(#touchG)"/>
+<circle cx="808" cy="190" r="12" fill="#475363"/>
+<circle cx="808" cy="190" r="11" fill="#0b1016"/>
+<text x="808" y="189" fill="#edf2f8" font-size="16" font-weight="500" text-anchor="middle" dominant-baseline="central">×</text>
+<rect x="721" y="218" width="174" height="34" rx="7" stroke="#73bdff99" fill="#73bdff12"/>
+<text x="808" y="234" fill="#73bdff" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Goal embedding</text>
+<path d="M808 203V216" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#touchB)"/>
+<path class="signal" pathLength="100" d="M808 203V216" fill="none" stroke="#73bdff"/>
+<rect x="721" y="298" width="174" height="34" rx="7" stroke="#475363" fill="#10151b"/>
+<text x="808" y="314" fill="#edf2f8" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">Time step</text>
+<text x="765" y="275" fill="#b3c1d0" font-size="15" font-weight="500" text-anchor="middle" dominant-baseline="central">AdaLN</text>
+<path d="M720 235H700V270H681" fill="none" stroke="#73bdff" stroke-width="1.5" marker-end="url(#touchB)"/>
+<path class="pulse converge" d="M720 235H700V270" pathLength="100" fill="none" stroke="#73bdff"/>
+<path class="pulse merged" d="M700 270H681" pathLength="100" fill="none" stroke="#73bdff"/>
+<path d="M720 315H700V270" fill="none" stroke="#b3c1d0" stroke-width="1.5"/>
+<path class="pulse converge" d="M720 315H700V270" pathLength="100" fill="none" stroke="#b3c1d0"/>
+</svg></div>
+<figcaption>The action and tactile experts exchange information about motion and contact. Both use the goal and its confidence. Together they predict a sequence of actions and the forces and torques expected during contact.</figcaption>
+</figure>
+</section>
+<section id="results">
+<h2>Results</h2>
+
+<div class="examples">
+<figure><video muted playsinline loop controls preload="none" src="assets/plastic.mp4" poster="assets/plastic.jpg" aria-label="Grasping and lifting a thin plastic cup without crushing it"></video>
+<figcaption><h3>Moving a plastic cup</h3><small>6×</small></figcaption>
+</figure>
+<figure><video muted playsinline loop controls preload="none" src="assets/chip-loop.mp4" poster="assets/chip-loop.jpg" aria-label="Chip demonstration"></video>
+<figcaption><h3>Lifting a chip</h3><small>5×</small></figcaption>
+</figure>
+<figure><video muted playsinline loop controls preload="none" src="assets/tweezers.mp4" poster="assets/tweezers.jpg" aria-label="Tweezers demonstration"></video>
+<figcaption><h3>Using tweezers</h3><small>4×</small></figcaption>
+</figure>
+<figure><video muted playsinline loop controls preload="none" src="assets/dropper-loop.mp4" poster="assets/dropper-loop.jpg" aria-label="Dropper demonstration"></video>
+<figcaption><h3>Using a dropper</h3><small>4×</small></figcaption>
+</figure></div>
+<p class="note">The thin plastic cup requires enough grip to lift it without buckling its walls. Each clip shows a wide view followed by a close-up.</p>
+<h3 class="charthead">Mean full-task success</h3>
+<p>In unseen scenes (OOD), TANDEM achieves 58% mean success, compared with 32% for direct GPT-6 control and 2% for RDT2, the strongest non-MLLM baseline in these scenes. In familiar scenes (ID), TANDEM averages 80%.</p>
+<div id="bars"><div class="pair"><b>Method</b><b>OOD</b><b>ID</b></div><div class="pair"><b>TANDEM</b><div class="metric"><div class="track"><span style="width:58%"></span></div><strong>58%</strong></div><div class="metric"><div class="track"><span style="width:80%"></span></div><strong>80%</strong></div></div>
+<div class="pair"><b>Direct GPT-6</b><div class="metric"><div class="track"><span style="width:32%"></span></div><strong>32%</strong></div><div class="metric"><div class="track"><span style="width:32%"></span></div><strong>32%</strong></div></div>
+<div class="pair"><b>Tactile RDT</b><div class="metric"><div class="track"><span style="width:0%"></span></div><strong>0%</strong></div><div class="metric"><div class="track"><span style="width:56%"></span></div><strong>56%</strong></div></div>
+<div class="pair"><b>RDT2</b><div class="metric"><div class="track"><span style="width:2%"></span></div><strong>2%</strong></div><div class="metric"><div class="track"><span style="width:39%"></span></div><strong>39%</strong></div></div>
+<div class="pair"><b>FoAR</b><div class="metric"><div class="track"><span style="width:0%"></span></div><strong>0%</strong></div><div class="metric"><div class="track"><span style="width:67%"></span></div><strong>67%</strong></div></div>
+<div class="pair"><b>FTP1</b><div class="metric"><div class="track"><span style="width:0%"></span></div><strong>0%</strong></div><div class="metric"><div class="track"><span style="width:24%"></span></div><strong>24%</strong></div></div>
+<div class="pair"><b>RDP</b><div class="metric"><div class="track"><span style="width:0%"></span></div><strong>0%</strong></div><div class="metric"><div class="track"><span style="width:20%"></span></div><strong>20%</strong></div></div></div>
+<h3 class="charthead">Success rate by task</h3>
+<p class="note">Success requires completing all three stages of a task. Each task contributes equally to the mean. Only direct GPT-6 control completes the Tweezers task in unseen scenes.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Method</th><th>Scene</th><th>Bottle</th><th>Cup</th><th>Chip</th><th>Tweezers</th><th>Dropper</th></tr></thead><tbody><tr><th scope="row">TANDEM</th><td class="scene"><span>OOD</span><span>ID</span></td><td data-task="Bottle"><span>80%</span><span>100%</span></td><td data-task="Cup"><span>80%</span><span>100%</span></td><td data-task="Chip"><span>60%</span><span>80%</span></td><td data-task="Tweezers"><span>0%</span><span>60%</span></td><td data-task="Dropper"><span>70%</span><span>60%</span></td></tr>
+<tr><th scope="row">Direct GPT-6</th><td class="scene"><span>OOD</span><span>ID</span></td><td data-task="Bottle"><span>60%</span><span>80%</span></td><td data-task="Cup"><span>20%</span><span>0%</span></td><td data-task="Chip"><span>40%</span><span>20%</span></td><td data-task="Tweezers"><span>20%</span><span>20%</span></td><td data-task="Dropper"><span>20%</span><span>40%</span></td></tr>
+<tr><th scope="row">Tactile RDT</th><td class="scene"><span>OOD</span><span>ID</span></td><td data-task="Bottle"><span>0%</span><span>90%</span></td><td data-task="Cup"><span>0%</span><span>90%</span></td><td data-task="Chip"><span>0%</span><span>70%</span></td><td data-task="Tweezers"><span>0%</span><span>20%</span></td><td data-task="Dropper"><span>0%</span><span>10%</span></td></tr>
+<tr><th scope="row">RDT2</th><td class="scene"><span>OOD</span><span>ID</span></td><td data-task="Bottle"><span>0%</span><span>60%</span></td><td data-task="Cup"><span>0%</span><span>80%</span></td><td data-task="Chip"><span>0%</span><span>55%</span></td><td data-task="Tweezers"><span>0%</span><span>0%</span></td><td data-task="Dropper"><span>10%</span><span>0%</span></td></tr>
+<tr><th scope="row">FoAR</th><td class="scene"><span>OOD</span><span>ID</span></td><td data-task="Bottle"><span>0%</span><span>100%</span></td><td data-task="Cup"><span>0%</span><span>90%</span></td><td data-task="Chip"><span>0%</span><span>90%</span></td><td data-task="Tweezers"><span>0%</span><span>50%</span></td><td data-task="Dropper"><span>0%</span><span>5%</span></td></tr>
+<tr><th scope="row">FTP1</th><td class="scene"><span>OOD</span><span>ID</span></td><td data-task="Bottle"><span>0%</span><span>0%</span></td><td data-task="Cup"><span>0%</span><span>90%</span></td><td data-task="Chip"><span>0%</span><span>30%</span></td><td data-task="Tweezers"><span>0%</span><span>0%</span></td><td data-task="Dropper"><span>0%</span><span>0%</span></td></tr>
+<tr><th scope="row">RDP</th><td class="scene"><span>OOD</span><span>ID</span></td><td data-task="Bottle"><span>0%</span><span>60%</span></td><td data-task="Cup"><span>0%</span><span>40%</span></td><td data-task="Chip"><span>0%</span><span>0%</span></td><td data-task="Tweezers"><span>0%</span><span>0%</span></td><td data-task="Dropper"><span>0%</span><span>0%</span></td></tr></tbody></table></div>
+<p class="note">Direct control uses GPT-6-Astra with RoboProbe. Tactile RDT is the execution policy without MLLM guidance.</p>
+</section>
+<section id="ablations">
+<h2>Ablation studies</h2>
+<h3 class="charthead">Goal guidance when using tweezers</h3>
+<p>Every method grasps the tweezers. The challenge is to loosen the grip enough to open the tips without losing the tool. Compared with letting the MLLM accept a motion or intervene directly, goal-conditioned coordination raises task success from <strong>30% to 60%</strong>.</p>
+<table class="ablation"><thead><tr><th scope="col">Method</th><th scope="col">Grasp</th><th scope="col">Pickup</th><th scope="col">Success</th><th scope="col">Slip</th></tr></thead>
+<tbody>
+<tr><th scope="row">Direct MLLM</th><td>100%</td><td>20%</td><td>20%</td><td>80%</td></tr>
+<tr><th scope="row">No MLLM</th><td>100%</td><td>20%</td><td>20%</td><td>20%</td></tr>
+<tr><th scope="row">Propose-and-Select</th><td>100%</td><td>40%</td><td>30%</td><td>70%</td></tr>
+<tr><th scope="row">Fixed noise scale (0.6)</th><td>100%</td><td>30%</td><td>20%</td><td>30%</td></tr>
+<tr><th scope="row">No direct control</th><td>100%</td><td>40%</td><td>40%</td><td>40%</td></tr>
+<tr><th scope="row">TANDEM</th><td>100%</td><td>60%</td><td>60%</td><td>50%</td></tr>
+</tbody></table>
+<p class="note">In-distribution trials. Grasp, candy pickup and task success are cumulative. Slip includes trials in which the robot recovered and succeeded.</p>
+<h3 class="charthead">Tactile feedback when lifting a chip</h3>
+<p>With MLLM guidance, freezing tactile input reduces success from <strong>80% to 40%</strong>. The fracture rate rises from 0% to 40%, while slippage stays at 20%.</p>
+<table class="ablation"><thead><tr><th scope="col">MLLM / Touch</th><th scope="col">Success</th><th scope="col">Slip</th><th scope="col">Fracture</th><th scope="col">Other</th></tr></thead>
+<tbody>
+<tr><th scope="row">Off / Frozen</th><td>40%</td><td>30%</td><td>30%</td><td>0%</td></tr>
+<tr><th scope="row">Off / Live</th><td>70%</td><td>20%</td><td>0%</td><td>10%</td></tr>
+<tr><th scope="row">On / Frozen</th><td>40%</td><td>20%</td><td>40%</td><td>0%</td></tr>
+<tr><th scope="row">On / Live</th><td>80%</td><td>20%</td><td>0%</td><td>0%</td></tr>
+</tbody></table>
+<p class="note">Frozen keeps the tactile input constant throughout the trial. Live uses current fingertip readings. Other covers the remaining failures.</p>
+</section>
+</div></main>
+<footer class="wrap"><strong>TANDEM</strong><a href="#overview">Back to top ↑</a></footer>
+</body></html>
+
+
+
+
