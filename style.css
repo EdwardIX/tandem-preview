@@ -6,7 +6,7 @@ a{text-decoration:none;color:inherit}
 header{position:sticky;top:0;z-index:3;background:#fffffffa;border-bottom:1px solid var(--line)}
 header .wrap,nav,.brand,footer,.charthead,#watch,.examples figcaption{display:flex;align-items:center}
 footer,.charthead,.examples figcaption{justify-content:space-between}
-header .wrap{height:72px;justify-content:center;gap:clamp(32px,7vw,96px)}
+header .wrap{width:90%;height:72px;justify-content:flex-start;gap:clamp(24px,4vw,60px)}
 
 .brand{font:bold 21px Arial;letter-spacing:.035em;gap:9px}
 nav{gap:clamp(18px,3vw,36px);font-size:15px;font-weight:500;color:#475366}
@@ -133,10 +133,10 @@ h1{font-size:clamp(35px,3.7vw,55px);width:min(90%,1060px)}
 body{background:#000}
 header{background:#000f}
 nav,small,.note{color:#aeb7c4}
-.hero{background:#000;min-height:clamp(475px,43vw,720px);overflow:hidden}
-.hero video{width:66%;left:auto;object-position:75% center;background:#000 url("assets/showcase.jpg") center/cover}
-.hero:after{background:linear-gradient(90deg,#000 34%,#000c 43%,transparent 68%),linear-gradient(0deg,#000 0%,transparent 18%)}
-.hero-content{padding:52px 0}
+.hero{background:#000;min-height:calc(100vh - 73px);min-height:calc(100svh - 73px);overflow:hidden}
+.hero video{width:100%;object-position:60% center;background:#000 url("assets/showcase.jpg") center/cover}
+.hero:after{background:linear-gradient(90deg,#000d 0%,#0009 34%,transparent 69%),linear-gradient(0deg,#0009,transparent 27%)}
+.hero-content{width:90%}
 h1{font-size:clamp(32px,3vw,50px);width:52%;line-height:1.21;letter-spacing:-.025em;text-align:left;text-wrap:balance}
 h1 strong{font:700 clamp(56px,5.7vw,90px)/1.1 Arial,sans-serif;display:block;letter-spacing:-.045em;margin-bottom:18px}
 .resources{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
@@ -164,24 +164,20 @@ tbody tr:first-child{background:transparent}
 #ablations p{max-width:920px}
 #ablations .charthead{margin-top:36px}
 @media(min-width:761px){
- .hero{width:min(90%,1060px);margin-inline:auto;min-height:clamp(460px,43vw,510px)}
- .hero-content{width:100%}
- .hero video{width:69%;object-position:68% center;border-radius:0 16px 16px 0}
- h1{font-size:clamp(26px,3vw,35px)}
- h1 strong{font-size:clamp(48px,5.7vw,68px)}
- #motion{right:2%;bottom:5%}
+ h1{width:min(56%,16em);font-size:clamp(26px,2.8vw,48px)}
+ h1 strong{font-size:clamp(52px,5.5vw,96px)}
+ .hero-content .authors,.hero-content .affiliations{max-width:min(52%,550px)}
+ .hero-content .resources{max-width:56%}
+ #motion{right:3%;bottom:5%}
 }
 @media(max-width:940px){
- .hero video{width:75%}
- .hero:after{background:linear-gradient(90deg,#000 25%,#000b 48%,transparent 77%),linear-gradient(0deg,#000,transparent 20%)}
  h1{width:58%}
  .resources a{font-size:14px;padding:8px 11px}
 }
 @media(max-width:760px){
- .hero{display:block;padding-top:54vw;min-height:0}
- .hero video{height:56vw;width:100%;top:0;object-position:center}
- .hero:after{height:56vw;background:linear-gradient(0deg,black,transparent 27%)}
- .hero-content{padding:0 0 14px}
+ .hero{min-height:calc(100vh - 63px);min-height:calc(100svh - 63px);align-items:end;padding-top:30svh}
+ .hero video{height:65%;object-position:68% center}
+ .hero:after{background:linear-gradient(0deg,#000 35%,#000c 43%,transparent 65%)}
  h1{width:100%;text-align:center;font-size:clamp(23px,4.8vw,32px)}
  h1 strong{font-size:42px;margin-bottom:8px}
  #motion{top:12px;right:14px;width:34px;height:34px;font-size:13px}
@@ -234,7 +230,7 @@ tbody tr:first-child{background:transparent}
 .resources{margin-top:22px}
 @media(max-width:940px){.authors,.affiliations{max-width:55%}}
 @media(max-width:760px){
- .hero-content{padding-block:6px 14px}
+ .hero-content{padding-block:8px 30px}
  .authors,.affiliations{max-width:100%;text-align:center}
  .authors{font-size:14px;line-height:1.6;margin-top:16px}
  .affiliations{font-size:13px}
